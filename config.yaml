@@ -1,0 +1,45 @@
+# Single-problem config. Edit this block for your demo; everything else stays fixed.
+
+orchestrator:
+  max_rounds: 6
+  max_reply_hint: 350
+
+agents:
+  designerA:
+    backend: openai        # "openai" or "ollama"
+    model: gpt-4o-mini
+    temperature: 0.7
+  designerB:
+    backend: ollama
+    model: llama3.2:latest
+    temperature: 0.4
+  judge:
+    backend: openai
+    model: gpt-4o
+    temperature: 0.2
+
+# The single problem the Judge will present to the designers at runtime.
+problem:
+  id: "current"
+  title: "Underground DTH drilling device for hard rock"
+  description: >
+    Design a compact, field-serviceable down-the-hole (DTH) drilling device for hard granite
+    in confined underground headings. It must support modular hammers (4–6 inch), fit within a
+    2.2 m width envelope, and operate on site air at 24 bar nominal. Target penetration rate
+    ≥ 0.8 m/min in quartz-rich rock (76 mm hole). Power may be diesel-electric hybrid if it
+    improves efficiency and heat rejection underground.
+  constraints:
+    budget_meur: 2.5
+    max_mass_t: 18.0
+    safety: "Comply with relevant EN/ISO safety standards; consider ATEX if in explosive atmospheres."
+    targets:
+      - "Pilot within 90 days"
+      - "Maintain noise/vibration within regulatory limits"
+      - "Modular hammer swap ≤ 30 minutes"
+
+# Problem-agnostic scoring and collaboration policy used by the Judge.
+policy:
+  decision_keyword: "DECISION:"
+  critical_dimensions: ["Budget", "Mass", "Safety"]
+  stop_threshold_total: 20
+  stop_threshold_critical: 4
