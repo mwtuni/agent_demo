@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from backends import LLMBackend as Backend
 from agent import Agent
-from prompts import DESIGNER_A_SYS, DESIGNER_B_SYS, JUDGE_SYS
 from orchestrator import Orchestrator
 from main import make_backend
 
@@ -97,49 +96,49 @@ class TestAgentInitialization(unittest.TestCase):
         
         # Test Designer A initialization
         agent_a = Agent(
-            name="Designer A",
+            name="Susan",
             role="designer",
             backend=mock_backend,
-            system_prompt=DESIGNER_A_SYS
+            system_prompt="Test system prompt for Designer A"
         )
         
-        self.assertEqual(agent_a.name, "Designer A")
+        self.assertEqual(agent_a.name, "Susan")
         self.assertEqual(agent_a.role, "designer")
         self.assertEqual(agent_a.backend, mock_backend)
-        self.assertEqual(agent_a.system_prompt, DESIGNER_A_SYS)
+        self.assertTrue(len(agent_a.system_prompt) > 0)
         self.assertEqual(agent_a.max_context, 12)  # default value
         
         # Test Designer B initialization
         agent_b = Agent(
-            name="Designer B",
+            name="Phil",
             role="designer",
             backend=mock_backend,
-            system_prompt=DESIGNER_B_SYS
+            system_prompt="Test system prompt for Designer B"
         )
         
-        self.assertEqual(agent_b.name, "Designer B")
+        self.assertEqual(agent_b.name, "Phil")
         self.assertEqual(agent_b.role, "designer")
-        self.assertEqual(agent_b.system_prompt, DESIGNER_B_SYS)
+        self.assertTrue(len(agent_b.system_prompt) > 0)
         
         # Test Judge initialization
         judge = Agent(
-            name="Judge",
+            name="Gordon",
             role="judge",
             backend=mock_backend,
-            system_prompt=JUDGE_SYS
+            system_prompt="Test system prompt for Judge"
         )
         
-        self.assertEqual(judge.name, "Judge")
+        self.assertEqual(judge.name, "Gordon")
         self.assertEqual(judge.role, "judge")
-        self.assertEqual(judge.system_prompt, JUDGE_SYS)
+        self.assertTrue(len(judge.system_prompt) > 0)
 
     def test_orchestrator_initialization(self):
         """Test that the orchestrator is initialized correctly."""
         # Create mock agents
         mock_backend = Mock(spec=Backend)
-        designer_a = Agent("Designer A", "designer", mock_backend, DESIGNER_A_SYS)
-        designer_b = Agent("Designer B", "designer", mock_backend, DESIGNER_B_SYS)
-        judge = Agent("Judge", "judge", mock_backend, JUDGE_SYS)
+        designer_a = Agent("Susan", "designer", mock_backend, "Test prompt A")
+        designer_b = Agent("Phil", "designer", mock_backend, "Test prompt B")
+        judge = Agent("Gordon", "judge", mock_backend, "Test prompt Judge")
         
         # Test orchestrator initialization
         policy = self.test_config["policy"]
@@ -152,9 +151,9 @@ class TestAgentInitialization(unittest.TestCase):
         )
         
         self.assertEqual(len(orch.designers), 2)
-        self.assertEqual(orch.designers[0].name, "Designer A")
-        self.assertEqual(orch.designers[1].name, "Designer B")
-        self.assertEqual(orch.judge.name, "Judge")
+        self.assertEqual(orch.designers[0].name, "Susan")
+        self.assertEqual(orch.designers[1].name, "Phil")
+        self.assertEqual(orch.judge.name, "Gordon")
         self.assertEqual(orch.max_rounds, 6)
         self.assertEqual(orch.max_reply_hint, 350)
 
@@ -198,15 +197,23 @@ class TestAgentInitialization(unittest.TestCase):
         mock_respond.assert_called_once()
 
     def test_system_prompts_exist(self):
-        """Test that all required system prompts are defined."""
-        self.assertIsNotNone(DESIGNER_A_SYS)
-        self.assertIsNotNone(DESIGNER_B_SYS)
-        self.assertIsNotNone(JUDGE_SYS)
-        
-        # Check they're not empty
-        self.assertTrue(len(DESIGNER_A_SYS.strip()) > 0)
-        self.assertTrue(len(DESIGNER_B_SYS.strip()) > 0)
-        self.assertTrue(len(JUDGE_SYS.strip()) > 0)
+        """Test that system prompts are defined in config.yaml."""
+        try:
+            with open("config.yaml", "r", encoding="utf-8") as f:
+                cfg = yaml.safe_load(f)
+            
+            # Check that system prompts exist in config
+            agents = cfg["agents"]
+            for agent_key in ["designerA", "designerB", "judge"]:
+                self.assertIn("system_prompt", agents[agent_key])
+                prompt = agents[agent_key]["system_prompt"]
+                self.assertIsNotNone(prompt)
+                self.assertTrue(len(prompt.strip()) > 0)
+                
+        except FileNotFoundError:
+            self.fail("config.yaml file not found")
+        except yaml.YAMLError as e:
+            self.fail(f"Failed to parse config.yaml: {e}")
 
     def test_config_yaml_loading(self):
         """Test that config.yaml can be loaded and contains required fields."""
@@ -232,6 +239,8 @@ class TestAgentInitialization(unittest.TestCase):
                 self.assertIn("backend", agent_cfg)
                 self.assertIn("model", agent_cfg)
                 self.assertIn("temperature", agent_cfg)
+                self.assertIn("name", agent_cfg)
+                self.assertIn("system_prompt", agent_cfg)
                 
         except FileNotFoundError:
             self.fail("config.yaml file not found")

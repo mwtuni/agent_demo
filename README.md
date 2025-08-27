@@ -1,22 +1,23 @@
 # AI Agent Collaboration Demo
 
-A multi-agent system that demonstrates collaborative problem-solving between AI agents. The system features two designer agents that work together under the supervision of a judge agent to solve complex engineering problems.
+A flexible multi-agent system for collaborative problem-solving across any domain. The system features configurable AI agents that work together under supervision to solve complex problems through structured dialogue and evaluation.
 
 ## Features
 
-- **Multi-Agent Architecture**: Two designer agents collaborate on problem-solving
-- **Judge-Moderated System**: A judge agent guides the conversation and evaluates progress
-- **Flexible Backend Support**: Works with both OpenAI GPT models and local Ollama models
-- **Configurable Orchestration**: Customizable collaboration policies and scoring systems
-- **Professional Output**: Clean, structured conversation transcripts
-- **Comprehensive Testing**: Full test suite with agent validation
+- **Domain Agnostic**: Works across any field - engineering, culinary, business, creative projects, etc.
+- **Configurable Agents**: Set agent names, roles, and personalities via YAML configuration
+- **Real-Time Progress Display**: Watch agents discuss and refine solutions in real-time
+- **Flexible Backend Support**: Works with OpenAI GPT models and local Ollama models
+- **Structured Evaluation**: Configurable scoring system with domain-specific criteria
+- **Professional Output**: Clean, organized conversation transcripts
+- **Comprehensive Testing**: Full test suite with validation
 
 ## System Architecture
 
-- **Agents**: Autonomous AI entities with specific roles (designer/judge)
+- **Agents**: Configurable AI entities with customizable names and specialized roles
 - **Backends**: Pluggable LLM providers (OpenAI, Ollama)
-- **Orchestrator**: Manages multi-agent conversations and scoring
-- **Configuration**: YAML-based setup for problems and agent configurations
+- **Orchestrator**: Manages multi-agent conversations with real-time progress display
+- **Configuration**: YAML-based setup for any problem domain
 
 ## Requirements
 
@@ -79,81 +80,122 @@ The system is configured via `config.yaml`. Key sections:
 ```yaml
 agents:
   designerA:
-    backend: openai        # "openai" or "ollama"
+    name: "Alex"                    # Configurable agent name
+    role_description: "Solutions Architect"  # Display role description
+    backend: openai                 # "openai" or "ollama"
     model: gpt-4o-mini
     temperature: 0.7
+    system_prompt: |                # Agent's system prompt
+      You are Alex, an expert Solutions Architect. Your role is to...
+      [Full prompt defining agent behavior and expertise]
   designerB:
+    name: "Jordan"                  # Configurable agent name
+    role_description: "Implementation Specialist"
     backend: ollama
     model: llama3.2:latest
     temperature: 0.4
+    system_prompt: |                # Agent's system prompt
+      You are Jordan, an expert Implementation Specialist. Your role is to...
+      [Full prompt defining agent behavior and expertise]
   judge:
+    name: "Morgan"                  # Configurable agent name
+    role_description: "Project Evaluator"
     backend: openai
     model: gpt-4o
     temperature: 0.2
+    system_prompt: |                # Agent's system prompt
+      You are Morgan, the project evaluator. Your role is to...
+      [Full prompt defining agent behavior and expertise]
 ```
 
 ### Problem Definition
 ```yaml
 problem:
   id: "current"
-  title: "Your Problem Title"
+  title: "Your Problem Title"      # Any domain
   description: "Detailed problem description..."
   constraints:
-    budget_meur: 2.5
-    max_mass_t: 18.0
-    safety: "Safety requirements..."
+    budget_usd: 2500                # Adapt to domain
+    max_time_hours: 8
+    specific_requirements: "Domain-specific constraints..."
 ```
 
 ### Orchestration Policy
 ```yaml
 policy:
   decision_keyword: "DECISION:"
-  critical_dimensions: ["Budget", "Mass", "Safety"]
+  critical_dimensions: ["Budget", "Time", "Dietary Requirements"]  # Domain-specific
   stop_threshold_total: 20
   stop_threshold_critical: 4
 ```
 
 ## Example Output
 
-The system produces structured conversations between agents:
+The system produces real-time collaborative conversations between named agents:
 
 ```
 Initializing agents...
 
 Validating agent initialization...
-[PASS] Agent 'Designer A' initialized successfully
-[PASS] Agent 'Designer B' initialized successfully
-[PASS] Agent 'Judge' initialized successfully
+SUCCESS: Agent 'Alex' (Solutions Architect) initialized successfully
+SUCCESS: Agent 'Jordan' (Implementation Specialist) initialized successfully  
+SUCCESS: Agent 'Morgan' (Project Evaluator) initialized successfully
 
 Testing agent functionality...
-[PASS] Agent 'Designer A' responded successfully
-[PASS] Agent 'Designer B' responded successfully
-[PASS] Agent 'Judge' responded successfully
+SUCCESS: Agent 'Alex' responded successfully
+SUCCESS: Agent 'Jordan' responded successfully
+SUCCESS: Agent 'Morgan' responded successfully
 
-[PASS] Orchestrator initialized with 2 designers and 1 judge
+SUCCESS: Orchestrator initialized with 2 designers and 1 judge
 Starting problem resolution...
 
-=== Judge ===
-Opening Brief:
-Title: Underground DTH Drilling Device for Hard Rock
-...
+[MORGAN] Opening Brief: [Problem Title]
+Problem: [Problem description based on your configuration]...
 
-=== Designer A ===
-Proposal:
-1. High-Level Structure:
-   - Modular Hammer System: Design interchangeable hammers...
-...
-```
+[ALEX] Initial Proposal:
+[Agent discusses high-level approach and key considerations]...
+
+[JORDAN] Implementation Analysis:
+[Agent provides detailed implementation plan and logistics]...
+
+[MORGAN] Evaluation (Round 1)
+Scores: [Criteria]=X, [Criteria]=Y, [Criteria]=Z, Total=XX
+CONTINUE: [Guidance for next steps]...
+## Domain Flexibility
+
+The system is completely domain-agnostic and can be adapted to any problem area through configuration:
+
+### Example Domains
+- **Engineering**: Product design, system architecture, technical solutions
+- **Business**: Strategy planning, process optimization, project management
+- **Creative Projects**: Event planning, marketing campaigns, content creation
+- **Culinary Arts**: Menu planning, restaurant design, catering logistics
+- **Research**: Literature review, hypothesis formation, methodology design
+- **Any Domain**: Simply update configuration files - no code changes needed
+
+### Quick Domain Change
+1. Update `problem` section in `config.yaml` with new domain specifics
+2. Modify `critical_dimensions` to match domain requirements  
+3. Update agent `system_prompt` fields for domain expertise
+4. Adjust agent names and role descriptions as needed
+5. Run the system - all orchestration logic remains unchanged
 
 ## Architecture Details
 
-### Agent System
-- **Agent Class**: Generic agent with configurable roles and backends
-- **Backend Abstraction**: Unified interface for different LLM providers
-- **System Prompts**: Role-specific prompts for designers and judges
+### Configurable Agent System
+- **Designer A**: Configurable name and role (e.g., architect, strategist, creator)
+- **Designer B**: Configurable name and role (e.g., implementer, analyst, executor)
+- **Judge**: Configurable name and role (e.g., evaluator, facilitator, validator)
+- **Agent Personalities**: Each agent develops distinct communication style through prompts
+
+### Backend Abstraction
+- **Unified Interface**: Seamless switching between OpenAI and Ollama
+- **Model Flexibility**: Different models for different agent personalities
+- **Error Handling**: Robust JSON parsing and response validation
 
 ### Orchestrator
-- **Turn Management**: Coordinates agent conversations
+- **Real-Time Display**: Watch agents collaborate as conversations happen
+- **Turn Management**: Coordinates agent conversations with proper flow
 - **Scoring System**: Evaluates progress across multiple dimensions
 - **Policy Enforcement**: Applies configurable collaboration rules
 
@@ -170,8 +212,7 @@ agent_demo/
 ├── agent.py             # Agent class definition
 ├── backends.py          # LLM backend implementations
 ├── orchestrator.py      # Multi-agent orchestration logic
-├── prompts.py           # System prompts for different roles
-├── config.yaml          # Default configuration
+├── config.yaml          # Complete configuration (agents, prompts, problem)
 ├── test_agents.py       # Comprehensive test suite
 ├── requirements.txt     # Python dependencies
 ├── README.md           # This file
@@ -200,6 +241,7 @@ python test_agents.py
 1. **JSON Decode Error**: Ensure Ollama is running and accessible at `localhost:11434`
 2. **OpenAI API Errors**: Check your API key is set correctly
 3. **Import Errors**: Ensure all dependencies are installed via `pip install -r requirements.txt`
+4. **Agent Name Issues**: Ensure config.yaml uses the correct agent names (susan, phil, gordon)
 
 ### Debug Mode
 
@@ -220,5 +262,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - Built with support for OpenAI GPT models and Ollama local models
-- Inspired by multi-agent collaboration research
-- Uses modern Python features and best practices
+- Inspired by multi-agent collaboration research and domain-agnostic problem solving
+

@@ -61,7 +61,7 @@ class Orchestrator:
             f"mark clear choices with '{decision_kw}'.\n"
             f"Evaluation rubric: Critical dimensions = {', '.join(critical_dims)}. "
             f"Stop when each critical ≥ {stop_crit} and total ≥ {stop_total}.\n"
-            f"Turn order: Ask Designer A to begin, then Designer B."
+            f"Turn order: Ask Susan to begin, then Phil."
         )
 
     def _agent_header(self, to_name: str, decision_kw: str) -> str:
@@ -93,35 +93,61 @@ class Orchestrator:
         self.post("Orchestrator",
                   "Session start. Single shared channel. Keep replies short and structured.",
                   role="system")
+        
+        # Display the session start
+        self._display_message("Orchestrator", "Session start. Single shared channel. Keep replies short and structured.")
 
         # Judge posts opener based on config problem
+        print(f"\n{self.judge.name} is thinking...")
         opener = self.judge.respond(
             self.transcript,
             self._judge_opener_header(problem, decision_kw, critical_dims, stop_total, stop_crit)
         )
         self.post(self.judge.name, opener, role="assistant")
+        self._display_message(self.judge.name, opener)
 
         # Round-robin loop
-        for _ in range(1, self.max_rounds + 1):
+        for round_num in range(1, self.max_rounds + 1):
+            print(f"\n--- Round {round_num} ---")
+            
             a, b = self.designers
+            
+            # Designer A responds
+            print(f"\n{a.name} is thinking...")
             out_a = a.respond(self.transcript, self._agent_header(a.name, decision_kw))
             self.post(a.name, out_a, role="assistant")
+            self._display_message(a.name, out_a)
 
+            # Designer B responds
+            print(f"\n{b.name} is thinking...")
             out_b = b.respond(self.transcript, self._agent_header(b.name, decision_kw))
             self.post(b.name, out_b, role="assistant")
+            self._display_message(b.name, out_b)
 
+            # Judge evaluates
+            print(f"\n{self.judge.name} is evaluating...")
             judge_out = self.judge.respond(
                 self.transcript,
                 self._judge_eval_header(decision_kw, critical_dims, stop_total, stop_crit)
             )
             self.post(self.judge.name, judge_out, role="assistant")
+            self._display_message(self.judge.name, judge_out)
 
             if "STOP_AND_SUMMARIZE" in judge_out:
+                print(f"\n{self.judge.name} has decided to conclude the session.")
                 break
 
         # If Judge didn't stop explicitly, ask for a final concise summary
         if "STOP_AND_SUMMARIZE" not in self.transcript[-1]["content"]:
+            print(f"\n{self.judge.name} is preparing final summary...")
             fin = self.judge.respond(self.transcript, "Produce final concise summary and DoD checklist.")
             self.post(self.judge.name, fin, role="assistant")
+            self._display_message(self.judge.name, fin)
 
         return self.transcript
+
+    def _display_message(self, speaker: str, content: str):
+        """Display a message in real-time with nice formatting."""
+        print(f"\n=== {speaker} ===")
+        print(content)
+        print()

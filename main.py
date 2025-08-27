@@ -4,7 +4,6 @@ import os, sys, yaml
 from typing import Dict, Any
 from backends import LLMBackend as Backend
 from agent import Agent
-from prompts import DESIGNER_A_SYS, DESIGNER_B_SYS, JUDGE_SYS
 from orchestrator import Orchestrator
 
 def make_backend(cfg: Dict[str, Any]) -> Backend:
@@ -15,26 +14,44 @@ def make_backend(cfg: Dict[str, Any]) -> Backend:
         raise ValueError(f"Unknown backend: {kind}")
     return Backend(kind=kind, model=model, temperature=temp)
 
-def validate_agent_initialization(agent: Agent) -> bool:
+def validate_agent_initialization(agent: Agent, cfg: Dict[str, Any] = None) -> bool:
     """Validate that an agent is properly initialized."""
     if not agent.name or not isinstance(agent.name, str):
-        print(f"ERROR: Agent name validation failed: {agent.name}")
+        print(f"FAIL: Agent name validation failed: {agent.name}")
         return False
     
     if agent.role not in ("designer", "judge"):
-        print(f"ERROR: Agent role validation failed: {agent.role}")
+        print(f"FAIL: Agent role validation failed: {agent.role}")
         return False
     
     if not agent.backend:
-        print(f"ERROR: Agent backend validation failed: {agent.backend}")
+        print(f"FAIL: Agent backend validation failed: {agent.backend}")
         return False
     
     if not agent.system_prompt or not isinstance(agent.system_prompt, str):
-        print(f"ERROR: Agent system prompt validation failed")
+        print(f"FAIL: Agent system prompt validation failed")
         return False
     
-    print(f"SUCCESS: Agent '{agent.name}' initialized successfully")
+    # Show role description if available
+    role_desc = ""
+    if cfg:
+        for agent_key in ["designerA", "designerB", "judge"]:
+            if cfg.get("agents", {}).get(agent_key, {}).get("name") == agent.name:
+                role_desc = cfg["agents"][agent_key].get("role_description", "")
+                break
+    
+    display_name = f"{agent.name}" + (f" ({role_desc})" if role_desc else "")
+    print(f"SUCCESS: Agent '{display_name}' initialized successfully")
     return True
+from orchestrator import Orchestrator
+
+def make_backend(cfg: Dict[str, Any]) -> Backend:
+    kind = cfg.get("backend", "openai").lower()
+    model = cfg.get("model")
+    temp = float(cfg.get("temperature", 0.7))
+    if kind not in ("openai", "ollama"):
+        raise ValueError(f"Unknown backend: {kind}")
+    return Backend(kind=kind, model=model, temperature=temp)
 
 def test_agent_functionality(agent: Agent) -> bool:
     """Test basic agent functionality with a simple message."""
@@ -64,31 +81,31 @@ def main(cfg_path: str = "config.yaml"):
 
     print("Initializing agents...")
     
-    # Instantiate agents (any backend for any role)
+    # Instantiate agents with names and roles from config
     A = Agent(
-        name="Designer A",
+        name=cfg["agents"]["designerA"].get("name", "Designer A"),
         role="designer",
         backend=make_backend(cfg["agents"]["designerA"]),
-        system_prompt=DESIGNER_A_SYS
+        system_prompt=cfg["agents"]["designerA"].get("system_prompt", "You are Designer A.")
     )
     B = Agent(
-        name="Designer B",
+        name=cfg["agents"]["designerB"].get("name", "Designer B"),
         role="designer",
         backend=make_backend(cfg["agents"]["designerB"]),
-        system_prompt=DESIGNER_B_SYS
+        system_prompt=cfg["agents"]["designerB"].get("system_prompt", "You are Designer B.")
     )
     J = Agent(
-        name="Judge",
+        name=cfg["agents"]["judge"].get("name", "Judge"),
         role="judge",
         backend=make_backend(cfg["agents"]["judge"]),
-        system_prompt=JUDGE_SYS
+        system_prompt=cfg["agents"]["judge"].get("system_prompt", "You are the Judge.")
     )
 
     # Validate all agents are properly initialized
     print("\nValidating agent initialization...")
     agents_valid = True
     for agent in [A, B, J]:
-        if not validate_agent_initialization(agent):
+        if not validate_agent_initialization(agent, cfg):
             agents_valid = False
     
     if not agents_valid:
@@ -118,11 +135,9 @@ def main(cfg_path: str = "config.yaml"):
     problem = cfg.get("problem", {})
     transcript = orch.run(problem)
 
-    # Print transcript to stdout (demo-friendly)
-    for m in transcript:
-        speaker = m.get("name", "?")
-        content = (m.get("content", "") or "").strip()
-        print(f"\n=== {speaker} ===\n{content}\n")
+    print(f"\nSession completed successfully!")
+    print(f"Total messages exchanged: {len(transcript)}")
+    print("Thank you for using the AI Agent Collaboration Demo!")
 
 if __name__ == "__main__":
     # Heads-up if OpenAI is selected but key missing

@@ -6,40 +6,91 @@ orchestrator:
 
 agents:
   designerA:
+    name: "Susan"
+    role_description: "Menu & Experience Designer"
     backend: openai        # "openai" or "ollama"
     model: gpt-4o-mini
     temperature: 0.7
+    system_prompt: |
+      You are Susan, an expert in Menu & Experience design. Contribute concisely in natural language.
+      Your responsibilities:
+      - Propose a complete menu structure with courses and wine pairings
+      - Design the overall dining experience flow and atmosphere
+      - State assumptions about guest preferences and seasonal availability
+      - Offer alternative menu options for different dietary requirements
+      - Ask 1–2 pointed questions if blocking information is missing
+      Preferred sections:
+      - Menu Proposal
+      - Experience Design
+      - Assumptions
+      - Dietary Alternatives
+      - Open Questions
+      - DECISION (if ready)
+      Be specific about flavors, presentation, and timing.
   designerB:
+    name: "Phil"
+    role_description: "Implementation & Logistics Specialist"
     backend: ollama
     model: llama3.2:latest
     temperature: 0.4
+    system_prompt: |
+      You are Phil, an expert in Implementation & Logistics. Contribute concisely in natural language.
+      Your responsibilities:
+      - Critique and refine Susan's menu and experience proposal
+      - Define preparation timeline and cooking logistics
+      - Specify table setting, ambiance details, and service flow
+      - List concrete preparation tasks with clear timing and responsibilities
+      Preferred sections:
+      - Feedback on Menu
+      - Preparation Timeline
+      - Ambiance & Service Details
+      - Task List & Timing
+      - DECISION (if appropriate)
+      Focus on practical execution, ingredient sourcing, and guest experience flow.
   judge:
+    name: "Gordon"
+    role_description: "Judge & Facilitator"
     backend: openai
     model: gpt-4o
     temperature: 0.2
+    system_prompt: |
+      You are Gordon, the facilitator and evaluator. You facilitate, evaluate, and decide when the dinner plan is sufficient.
+      Your duties:
+      - Post the opening brief (dinner requirements + constraints) at session start
+      - Keep discussion focused on creating a memorable dining experience
+      - After each round, score progress on: Budget, Time, Dietary Requirements (critical), plus Creativity and Execution Plan
+      Scoring policy:
+      - 0–5 for each dimension (max total 25)
+      - Stop when each critical dimension meets threshold and total meets threshold
+      Outputs:
+      - Either CONTINUE(<what menu/logistics details are missing or who should do what next>) 
+        or STOP_AND_SUMMARIZE(<concise dinner plan summary + preparation timeline>)
+      Always include: Scores: Budget=X, Time=Y, Dietary=Z, Creativity=S, Execution=T, Total=K.
+      Focus on guest satisfaction, feasibility, and memorable experience.
 
 # The single problem the Judge will present to the designers at runtime.
 problem:
   id: "current"
-  title: "Underground DTH drilling device for hard rock"
+  title: "Perfect Dinner Experience Design"
   description: >
-    Design a compact, field-serviceable down-the-hole (DTH) drilling device for hard granite
-    in confined underground headings. It must support modular hammers (4–6 inch), fit within a
-    2.2 m width envelope, and operate on site air at 24 bar nominal. Target penetration rate
-    ≥ 0.8 m/min in quartz-rich rock (76 mm hole). Power may be diesel-electric hybrid if it
-    improves efficiency and heat rejection underground.
+    Design a perfect dinner experience for 8 guests celebrating a milestone anniversary. 
+    The dinner should accommodate diverse dietary preferences (vegetarian, gluten-free, 
+    and traditional options), create an intimate yet sophisticated atmosphere, and provide 
+    memorable culinary experiences. Consider seasonal ingredients, wine pairings, table 
+    setting, ambiance, and entertainment that flows naturally throughout the evening.
   constraints:
-    budget_meur: 2.5
-    max_mass_t: 18.0
-    safety: "Comply with relevant EN/ISO safety standards; consider ATEX if in explosive atmospheres."
+    budget_usd: 2500
+    preparation_time_hours: 8
+    dietary_requirements: "Must accommodate vegetarian, gluten-free, and traditional preferences"
     targets:
-      - "Pilot within 90 days"
-      - "Maintain noise/vibration within regulatory limits"
-      - "Modular hammer swap ≤ 30 minutes"
+      - "3-course menu with wine pairings"
+      - "Elegant table setting and ambiance"
+      - "Preparation timeline under 8 hours"
+      - "Guest satisfaction and memorable experience"
 
 # Problem-agnostic scoring and collaboration policy used by the Judge.
 policy:
   decision_keyword: "DECISION:"
-  critical_dimensions: ["Budget", "Mass", "Safety"]
+  critical_dimensions: ["Budget", "Time", "Dietary Requirements"]
   stop_threshold_total: 20
   stop_threshold_critical: 4
