@@ -5,6 +5,7 @@ from typing import Dict, Any
 from backends import LLMBackend as Backend
 from agent import Agent
 from orchestrator import Orchestrator
+from rag_system import RAGSystem
 
 def make_backend(cfg: Dict[str, Any]) -> Backend:
     kind = cfg.get("backend", "openai").lower()
@@ -79,6 +80,12 @@ def main(cfg_path: str = "config.yaml"):
     with open(cfg_path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
 
+    # Initialize RAG system
+    print("Initializing RAG system...")
+    rag_system = RAGSystem(cfg)
+    rag_initialized = rag_system.initialize()
+    print(f"RAG Status: {rag_system.get_status()}")
+
     print("Initializing agents...")
     
     # Instantiate agents with names and roles from config
@@ -86,19 +93,22 @@ def main(cfg_path: str = "config.yaml"):
         name=cfg["agents"]["designerA"].get("name", "Designer A"),
         role="designer",
         backend=make_backend(cfg["agents"]["designerA"]),
-        system_prompt=cfg["agents"]["designerA"].get("system_prompt", "You are Designer A.")
+        system_prompt=cfg["agents"]["designerA"].get("system_prompt", "You are Designer A."),
+        rag_system=rag_system if rag_initialized else None
     )
     B = Agent(
         name=cfg["agents"]["designerB"].get("name", "Designer B"),
         role="designer",
         backend=make_backend(cfg["agents"]["designerB"]),
-        system_prompt=cfg["agents"]["designerB"].get("system_prompt", "You are Designer B.")
+        system_prompt=cfg["agents"]["designerB"].get("system_prompt", "You are Designer B."),
+        rag_system=rag_system if rag_initialized else None
     )
     J = Agent(
         name=cfg["agents"]["judge"].get("name", "Judge"),
         role="judge",
         backend=make_backend(cfg["agents"]["judge"]),
         system_prompt=cfg["agents"]["judge"].get("system_prompt", "You are the Judge.")
+        # Note: Judge doesn't get RAG system - only designers need reference information
     )
 
     # Validate all agents are properly initialized

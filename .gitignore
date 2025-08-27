@@ -75,3 +75,6 @@ Thumbs.db
 .env
 config_local.yaml
 *_secret.yaml
+
+# RAG vector database (generated from source documents)
+data/vectorstore/

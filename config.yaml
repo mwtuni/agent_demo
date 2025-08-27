@@ -1,8 +1,19 @@
 # Single-problem config. Edit this block for your demo; everything else stays fixed.
 
+# RAG (Retrieval-Augmented Generation) Configuration
+rag:
+  enabled: true                      # Set to false to disable RAG
+  data_directory: "data"             # Directory containing reference documents
+  persist_directory: "data/vectorstore"  # Vector database storage location
+  embedding_type: "sentence_transformer"  # Options: "sentence_transformer", "openai"
+  embedding_model: "all-MiniLM-L6-v2"    # Model for sentence_transformer embeddings
+  chunk_size: 1000                   # Size of text chunks for indexing
+  chunk_overlap: 200                 # Overlap between chunks
+  top_k: 3                          # Number of relevant documents to retrieve
+
 orchestrator:
-  max_rounds: 6
-  max_reply_hint: 350
+  max_rounds: 12                     # Increase to allow more back-and-forth
+  max_reply_hint: 400                # Increase for longer responses
 
 agents:
   designerA:
@@ -75,22 +86,26 @@ problem:
   description: >
     Design a perfect dinner experience for 8 guests celebrating a milestone anniversary. 
     The dinner should accommodate diverse dietary preferences (vegetarian, gluten-free, 
-    and traditional options), create an intimate yet sophisticated atmosphere, and provide 
-    memorable culinary experiences. Consider seasonal ingredients, wine pairings, table 
-    setting, ambiance, and entertainment that flows naturally throughout the evening.
+    pescatarian, and traditional options), create an intimate yet sophisticated atmosphere, 
+    and provide memorable culinary experiences. Consider seasonal ingredients, wine pairings, 
+    table setting, ambiance, live entertainment, gift presentation timing, and activities 
+    that flow naturally throughout the evening. Include detailed service protocols, 
+    backup plans for dietary emergencies, and post-dinner entertainment options.
   constraints:
     budget_usd: 2500
     preparation_time_hours: 8
-    dietary_requirements: "Must accommodate vegetarian, gluten-free, and traditional preferences"
+    dietary_requirements: "Must accommodate vegetarian, gluten-free, pescatarian, and traditional preferences"
     targets:
-      - "3-course menu with wine pairings"
-      - "Elegant table setting and ambiance"
-      - "Preparation timeline under 8 hours"
+      - "4-course menu with wine pairings and palette cleansers"
+      - "Elegant table setting with centerpieces and ambient lighting"
+      - "Detailed preparation timeline with contingency plans"
+      - "Live entertainment coordination and gift presentation timing"
+      - "Service protocols and staff coordination plan"
       - "Guest satisfaction and memorable experience"
 
 # Problem-agnostic scoring and collaboration policy used by the Judge.
 policy:
   decision_keyword: "DECISION:"
   critical_dimensions: ["Budget", "Time", "Dietary Requirements"]
-  stop_threshold_total: 20
-  stop_threshold_critical: 4
+  stop_threshold_total: 25           # Increased from 20 - need higher total score
+  stop_threshold_critical: 5         # Increased from 4 - need higher individual scores
